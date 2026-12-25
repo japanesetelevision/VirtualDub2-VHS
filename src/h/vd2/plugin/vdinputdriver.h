@@ -3,7 +3,7 @@
 //
 // Copyright (C) 1998-2007 Avery Lee, All Rights Reserved.
 // Copyright (C) 2015-2020 Anton Shekhovtsov
-// Copyright (C) 2025 v0lt
+// Copyright (C) 2025-2026 v0lt
 //
 // SPDX-License-Identifier: Zlib
 //
@@ -29,7 +29,8 @@ enum {
 	// V8 (FilterMod): Extended IVDXInputFile interface
 	// V9 (FilterMod): Extended IVDXInputFile interface
 	// V10 (FilterMod): Extended IVDXInputFile interface
-	kVDXPlugin_InputDriverAPIVersion = 10
+	// V11 (FilterMod): experimental
+	kVDXPlugin_InputDriverAPIVersion = 11
 };
 
 /// Unsigned 32-bit fraction.
@@ -412,11 +413,11 @@ struct VDXStreamControl {
 	sint64 timebase_den;
 
 	VDXStreamControl() {
-		version = 2;
+		version       = 2;
 		global_header = false;
-		use_offsets = false;
-		timebase_num = 0;
-		timebase_den = 0;
+		use_offsets   = false;
+		timebase_num  = 0;
+		timebase_den  = 0;
 	}
 };
 
@@ -439,7 +440,7 @@ struct VDXStreamInfo {
 	//uint8_t *extradata;
 	//int      extradata_size;
 
-	int format;
+	int format;          // AVPixelFormat
 	sint64 bit_rate;
 	int bits_per_coded_sample;
 	int bits_per_raw_sample;
@@ -453,12 +454,12 @@ struct VDXStreamInfo {
 	// video only
 	int sar_width;
 	int sar_height;
-	int field_order;
-	int color_range;
-	int color_primaries;
-	int color_trc;
-	int color_space;
-	int chroma_location;
+	int field_order;     // AVFieldOrder
+	int color_range;     // AVColorRange
+	int color_primaries; // AVColorPrimaries
+	int color_trc;       // AVColorTransferCharacteristic
+	int color_space;     // AVColorSpace
+	int chroma_location; // AVChromaLocation
 	int video_delay;
 
 	// audio only
@@ -473,32 +474,32 @@ struct VDXStreamInfo {
 
 	VDXStreamInfo() {
 		memset(&aviHeader,0,sizeof(aviHeader));
-		version = 2;
-		avcodec_version = 0;
+		version               = 2;
+		avcodec_version       = 0;
 
-		format = -1;
-		bit_rate = 0;
+		format                = -1; // AV_PIX_FMT_NONE
+		bit_rate              = 0;
 		bits_per_coded_sample = 0;
-		bits_per_raw_sample = 0;
-		profile = -99;
-		level = -99;
-		sar_width = 0;
-		sar_height = 1;
-		field_order = 0;
-		color_range = 0;
-		color_primaries = 2;
-		color_trc = 2;
-		color_space = 2;
-		chroma_location = 0;
-		video_delay = 0;
+		bits_per_raw_sample   = 0;
+		profile               = -99; // AV_PROFILE_UNKNOWN
+		level                 = -99; // AV_LEVEL_UNKNOWN
+		sar_width             = 0;
+		sar_height            = 1;
+		field_order           = 0; // AV_FIELD_UNKNOWN
+		color_range           = 0; // AVCOL_RANGE_UNSPECIFIED
+		color_primaries       = 2; // AVCOL_PRI_UNSPECIFIED
+		color_trc             = 2; // AVCOL_TRC_UNSPECIFIED
+		color_space           = 2; // AVCOL_SPC_UNSPECIFIED
+		chroma_location       = 0; // AVCHROMA_LOC_UNSPECIFIED
+		video_delay           = 0;
 
-		frame_size = 0;
-		block_align = 0;
-		initial_padding = 0;
-		trailing_padding = 0;
+		frame_size            = 0;
+		block_align           = 0;
+		initial_padding       = 0;
+		trailing_padding      = 0;
 
-		start_num = 0;
-		start_den = 1;
+		start_num             = 0;
+		start_den             = 1;
 	}
 };
 
@@ -514,18 +515,18 @@ struct VDXPictureCompress {
 	sint64 duration;
 
 	VDXPictureCompress() {
-		px = 0;
-		version = 1;
-		pts = VDX_NOPTS_VALUE;
-		dts = VDX_NOPTS_VALUE;
+		px       = nullptr;
+		version  = 1;
+		pts      = VDX_NOPTS_VALUE;
+		dts      = VDX_NOPTS_VALUE;
 		duration = 0;
 	}
 };
 
 enum {
-	kFormatCaps_UseVideo = 1,
-	kFormatCaps_UseAudio = 2,
-	kFormatCaps_Wildcard = 4,
+	kFormatCaps_UseVideo      = 1,
+	kFormatCaps_UseAudio      = 2,
+	kFormatCaps_Wildcard      = 4,
 	kFormatCaps_OffsetStreams = 8,
 };
 
@@ -549,7 +550,7 @@ public:
 		}
 	};
 
-	virtual void	VDXAPIENTRY Init(const wchar_t *path, const char* format) = 0;
+	virtual void VDXAPIENTRY Init(const wchar_t *path, const char* format) = 0;
 	virtual uint32 VDXAPIENTRY CreateStream(int type) = 0;
 	virtual void VDXAPIENTRY SetVideo(uint32 index, const VDXStreamInfo& si, const void *pFormat, int cbFormat) = 0;
 	virtual void VDXAPIENTRY SetAudio(uint32 index, const VDXStreamInfo& si, const void *pFormat, int cbFormat) = 0;
@@ -601,10 +602,10 @@ enum {
 
 namespace vd2{
 	enum FormatConfidence {
-		kFormat_Unknown = -1,
-		kFormat_Reject = 0,
-		kFormat_Unwise = 1,
-		kFormat_Good = 2,
+		kFormat_Unknown    = -1,
+		kFormat_Reject     = 0,
+		kFormat_Unwise     = 1,
+		kFormat_Good       = 2,
 		kFormat_Elementary = 255,
 	};
 };
@@ -679,20 +680,20 @@ typedef void (*VDLogProc)(int severity, const wchar_t *format);
 
 enum {
 	VDICM_COMPRESS_INPUT_FORMAT = 1,  // query which format to use as input
-	VDICM_COMPRESS_QUERY = 2,         // same as compress_query but src is PixmapLayout
-	VDICM_COMPRESS_GET_FORMAT = 3,
-	VDICM_COMPRESS_GET_SIZE = 4,
-	VDICM_COMPRESS_BEGIN = 5,
-	VDICM_COMPRESS = 6,
-	VDICM_COMPRESS_MATRIX_INFO = 7,   // set vui options
-	VDICM_ENUMFORMATS = 8,            // list included fourcc codes
-	VDICM_LOGPROC = 9,                // attach log output
-	VDICM_COMPRESS2 = 10,             // same as compress but with more room to return extra data
-	VDICM_COMPRESS_INPUT_INFO = 11,   // test if format is known to encoder, irrespective of current settings
-	VDICM_GETSTREAMINFO = 12,         // fill values in VDXStreamInfo
-	VDICM_STREAMCONTROL = 13,         // adjust encoding options for given container
-	VDICM_COMPRESS_TRUNCATE = 14,     // do not receive more frames, just flush delayed
-	VDICM_GETHANDLER = 15,            // fourcc to identify codec in AVI (instead of icinfo)
+	VDICM_COMPRESS_QUERY        = 2,  // same as compress_query but src is PixmapLayout
+	VDICM_COMPRESS_GET_FORMAT   = 3,
+	VDICM_COMPRESS_GET_SIZE     = 4,
+	VDICM_COMPRESS_BEGIN        = 5,
+	VDICM_COMPRESS              = 6,
+	VDICM_COMPRESS_MATRIX_INFO  = 7,  // set color space and color range
+	VDICM_ENUMFORMATS           = 8,  // list included fourcc codes
+	VDICM_LOGPROC               = 9,  // attach log output
+	VDICM_COMPRESS2             = 10, // same as compress but with more room to return extra data
+	VDICM_COMPRESS_INPUT_INFO   = 11, // test if format is known to encoder, irrespective of current settings
+	VDICM_GETSTREAMINFO         = 12, // fill values in VDXStreamInfo
+	VDICM_STREAMCONTROL         = 13, // adjust encoding options for given container
+	VDICM_COMPRESS_TRUNCATE     = 14, // do not receive more frames, just flush delayed
+	VDICM_GETHANDLER            = 15, // fourcc to identify codec in AVI (instead of icinfo)
 };
 
 enum {

@@ -14,7 +14,7 @@ IF NOT EXIST "..\avlib_vdplugin\_bin\Release_x86\avlib-1.vdplugin" (
   GOTO :END
 )
 
-IF NOT EXIST "..\avlib_vdplugin\ffmpeg\bin_win32\avcodec-62.dll" (
+IF NOT EXIST "..\avlib_vdplugin\ffmpeg\bin_win32\avcodec-63.dll" (
   ECHO FFmpeg DLLs not downloaded.
   GOTO :END
 )
@@ -26,6 +26,11 @@ IF NOT EXIST "..\scripted_vdplugin\_bin\Release_x86\scripted\scripted.vdplugin" 
 
 IF NOT EXIST "..\MPEG2_vdplugin\_bin\Release_x86\MPEG2.vdplugin" (
   ECHO MPEG2_vdplugin not compiled.
+  GOTO :END
+)
+
+IF NOT EXIST "..\x264_vdplugin\_bin\Release_x86\x264.vdplugin" (
+  ECHO x264_vdplugin not compiled.
   GOTO :END
 )
 
@@ -42,7 +47,7 @@ IF NOT EXIST "%SEVENZIP%" (
 
 REM -------------------------------------
 
-SET PCKG_DIR=_out\VirtualDub2_v2.5_win32
+SET PCKG_DIR=_out\VirtualDub2_v2.6_win32
 
 MKDIR %PCKG_DIR%
 MKDIR %PCKG_DIR%\extra
@@ -66,11 +71,11 @@ COPY /Y /V "dist\win32\."                       "%PCKG_DIR%\."
 COPY /Y /V "dist\win32\plugins32\."             "%PCKG_DIR%\plugins32\."
 COPY /Y /V "dist\win32\vfwcodecs\."             "%PCKG_DIR%\vfwcodecs\."
 
-COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\avcodec-62.dll"    "%PCKG_DIR%\avcodec-62.dll"
-COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\avformat-62.dll"   "%PCKG_DIR%\avformat-62.dll"
-COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\avutil-60.dll"     "%PCKG_DIR%\avutil-60.dll"
-COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\swresample-6.dll"  "%PCKG_DIR%\swresample-6.dll"
-COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\swscale-9.dll"     "%PCKG_DIR%\swscale-9.dll"
+COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\avcodec-63.dll"    "%PCKG_DIR%\avcodec-63.dll"
+COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\avformat-63.dll"   "%PCKG_DIR%\avformat-63.dll"
+COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\avutil-61.dll"     "%PCKG_DIR%\avutil-61.dll"
+COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\swresample-7.dll"  "%PCKG_DIR%\swresample-7.dll"
+COPY /Y /V "..\avlib_vdplugin\ffmpeg\bin_win32\swscale-10.dll"    "%PCKG_DIR%\swscale-10.dll"
 
 COPY /Y /V "..\avlib_vdplugin\_bin\Release_x86\avlib-1.vdplugin"  "%PCKG_DIR%\plugins32\avlib-1.vdplugin"
 COPY /Y /V "..\avlib_vdplugin\Readme.md"                          "%PCKG_DIR%\plugins32\avlib-1_Readme.md"
@@ -83,6 +88,11 @@ COPY /Y /V "..\scripted_vdplugin\history.txt"                                 "%
 COPY /Y /V "..\MPEG2_vdplugin\_bin\Release_x86\MPEG2.vdplugin"    "%PCKG_DIR%\plugins32\MPEG2.vdplugin"
 COPY /Y /V "..\MPEG2_vdplugin\Readme.txt"                         "%PCKG_DIR%\plugins32\MPEG2_Readme.txt"
 COPY /Y /V "..\MPEG2_vdplugin\history.txt"                        "%PCKG_DIR%\plugins32\MPEG2_history.txt"
+
+COPY /Y /V "..\x264_vdplugin\libx264\bin_win32\libx264-165.dll"  "%PCKG_DIR%\libx264-165.dll"
+COPY /Y /V "..\x264_vdplugin\_bin\Release_x86\x264.vdplugin"     "%PCKG_DIR%\plugins32\x264.vdplugin"
+COPY /Y /V "..\x264_vdplugin\Readme.txt"                         "%PCKG_DIR%\plugins32\x264_Readme.txt"
+COPY /Y /V "..\x264_vdplugin\history.txt"                        "%PCKG_DIR%\plugins32\x264_history.txt"
 
 REM -------------------------------------
 

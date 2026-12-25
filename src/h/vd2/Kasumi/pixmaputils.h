@@ -57,6 +57,7 @@ inline VDPixmap VDPixmapFromLayout(const VDPixmapLayout& layout, void *p) {
 	px.format	= layout.format;
 	px.info.colorRangeMode = layout.formatEx.colorRangeMode;
 	px.info.colorSpaceMode = layout.formatEx.colorSpaceMode;
+	px.info.fieldOrderMode = layout.formatEx.fieldOrderMode;
 	px.w		= layout.w;
 	px.h		= layout.h;
 	px.palette	= layout.palette;
@@ -105,18 +106,18 @@ inline VDPixmapLayout VDPixmapToLayout(const VDPixmap& px, void *&p) {
 	return layout;
 }
 
-bool VDPixmapFormatHasAlpha(sint32 format);
-bool VDPixmapFormatHasAlphaPlane(sint32 format);
-bool VDPixmapFormatHasRGBPlane(sint32 format);
-bool VDPixmapFormatHasYUV16(sint32 format);
-bool VDPixmapFormatGray(sint32 format);
-int VDPixmapFormatMatrixType(sint32 format);
+bool VDPixmapFormatHasAlpha(const sint32 format);
+bool VDPixmapFormatHasAlphaPlane(const sint32 format);
+bool VDPixmapFormatHasRGBPlane(const sint32 format);
+bool VDPixmapFormatHasYUV16(const sint32 format);
+bool VDPixmapFormatGray(const sint32 format);
+int VDPixmapFormatMatrixType(const sint32 format);
 int VDPixmapFormatDifference(VDPixmapFormatEx src, VDPixmapFormatEx dst);
 int VDPixmapFormatGroup(int src);
-VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format);
-VDPixmapFormatEx VDPixmapFormatCombine(VDPixmapFormatEx format);
-VDPixmapFormatEx VDPixmapFormatNormalizeOpt(VDPixmapFormatEx format);
-VDPixmapFormatEx VDPixmapFormatCombineOpt(VDPixmapFormatEx format, VDPixmapFormatEx opt);
+VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format);
+VDPixmapFormatEx VDPixmapFormatCombine(const VDPixmapFormatEx format);
+VDPixmapFormatEx VDPixmapFormatNormalizeOpt(const VDPixmapFormatEx format);
+VDPixmapFormatEx VDPixmapFormatCombineOpt(const VDPixmapFormatEx format, const VDPixmapFormatEx opt);
 VDStringA VDPixmapFormatPrintSpec(VDPixmapFormatEx format);
 VDStringA VDPixmapFormatPrintColor(VDPixmapFormatEx format);
 

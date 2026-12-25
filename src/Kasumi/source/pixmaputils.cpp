@@ -109,7 +109,7 @@ extern VDPixmapFormatInfo g_vdPixmapFormats[] = {
      /* B48R */                   { "b48r",           false,  1, 1,  0,  0,  6, 0, 0, 0, 0,   0, 0 },
 };
 
-bool VDPixmapFormatHasAlpha(sint32 format) {
+bool VDPixmapFormatHasAlpha(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_XRGB8888:
@@ -130,7 +130,7 @@ bool VDPixmapFormatHasAlpha(sint32 format) {
 	return false;
 }
 
-bool VDPixmapFormatHasAlphaPlane(sint32 format) {
+bool VDPixmapFormatHasAlphaPlane(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_RGBA_Planar:
@@ -147,7 +147,7 @@ bool VDPixmapFormatHasAlphaPlane(sint32 format) {
 	return false;
 }
 
-bool VDPixmapFormatHasRGBPlane(sint32 format) {
+bool VDPixmapFormatHasRGBPlane(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_RGB_Planar:
@@ -161,7 +161,7 @@ bool VDPixmapFormatHasRGBPlane(sint32 format) {
 	return false;
 }
 
-bool VDPixmapFormatHasYUV16(sint32 format) {
+bool VDPixmapFormatHasYUV16(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_YUV444_Planar16:
@@ -181,7 +181,7 @@ bool VDPixmapFormatHasYUV16(sint32 format) {
 	return false;
 }
 
-bool VDPixmapFormatGray(sint32 format) {
+bool VDPixmapFormatGray(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_Y8:
@@ -218,7 +218,7 @@ VDPixmap VDPixmap::copy(const VDXPixmap& a)
 	return b;
 }
 
-int VDPixmapFormatMatrixType(sint32 format) {
+int VDPixmapFormatMatrixType(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (VDPixmapFormatNormalize(format)) {
 	case kPixFormat_Y16:
@@ -321,7 +321,7 @@ int VDPixmapFormatDifference(VDPixmapFormatEx src, VDPixmapFormatEx dst) {
 
 // derive base format if possible,
 // and expand mode flags
-VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format) {
+VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format) {
 	using namespace nsVDPixmap;
 	VDPixmapFormatEx r = format;
 
@@ -502,73 +502,62 @@ VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format) {
 	case kPixFormat_YUV420i_Planar:
 	case kPixFormat_YUV420it_Planar:
 	case kPixFormat_YUV420ib_Planar:
+		r.format = kPixFormat_YUV420_Planar;
 		r.colorRangeMode = vd2::kColorRangeMode_Limited;
 		r.colorSpaceMode = vd2::kColorSpaceMode_601;
+		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
 		break;
 
 	case kPixFormat_YUV420i_Planar_FR:
 	case kPixFormat_YUV420it_Planar_FR:
 	case kPixFormat_YUV420ib_Planar_FR:
+		r.format = kPixFormat_YUV420_Planar;
 		r.colorRangeMode = vd2::kColorRangeMode_Full;
 		r.colorSpaceMode = vd2::kColorSpaceMode_601;
+		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_FR) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
 		break;
 
 	case kPixFormat_YUV420i_Planar_709:
 	case kPixFormat_YUV420it_Planar_709:
 	case kPixFormat_YUV420ib_Planar_709:
+		r.format = kPixFormat_YUV420_Planar;
 		r.colorRangeMode = vd2::kColorRangeMode_Limited;
 		r.colorSpaceMode = vd2::kColorSpaceMode_709;
+		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_709) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
 		break;
 
 	case kPixFormat_YUV420i_Planar_709_FR:
 	case kPixFormat_YUV420it_Planar_709_FR:
 	case kPixFormat_YUV420ib_Planar_709_FR:
+		r.format = kPixFormat_YUV420_Planar;
 		r.colorRangeMode = vd2::kColorRangeMode_Full;
 		r.colorSpaceMode = vd2::kColorSpaceMode_709;
+		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_709_FR) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
 		break;
 	}
-
-	switch (format) {
-	case kPixFormat_YUV420i_Planar_FR:
-	case kPixFormat_YUV420i_Planar_709:
-	case kPixFormat_YUV420i_Planar_709_FR:
-		r.format = kPixFormat_YUV420i_Planar;
-		break;
-
-	case kPixFormat_YUV420it_Planar_FR:
-	case kPixFormat_YUV420it_Planar_709:
-	case kPixFormat_YUV420it_Planar_709_FR:
-		r.format = kPixFormat_YUV420it_Planar;
-		break;
-
-	case kPixFormat_YUV420ib_Planar_FR:
-	case kPixFormat_YUV420ib_Planar_709:
-	case kPixFormat_YUV420ib_Planar_709_FR:
-		r.format = kPixFormat_YUV420ib_Planar;
-		break;
-	}
-
 
 	if (format.colorSpaceMode) r.colorSpaceMode = format.colorSpaceMode;
 	if (format.colorRangeMode) r.colorRangeMode = format.colorRangeMode;
+	if (format.fieldOrderMode) r.fieldOrderMode = format.fieldOrderMode;
 
 	return r;
 }
 
 // expand only special combined formats
-VDPixmapFormatEx VDPixmapFormatNormalizeOpt(VDPixmapFormatEx format) {
+VDPixmapFormatEx VDPixmapFormatNormalizeOpt(const VDPixmapFormatEx format) {
 	VDPixmapFormatEx r = VDPixmapFormatNormalize(format);
 	if (r==format) return format;
 	return r;
 }
 
 // apply matrix tweaks and combine
-VDPixmapFormatEx VDPixmapFormatCombineOpt(VDPixmapFormatEx format, VDPixmapFormatEx opt) {
+VDPixmapFormatEx VDPixmapFormatCombineOpt(const VDPixmapFormatEx format, const VDPixmapFormatEx opt) {
 	int opt_type = VDPixmapFormatMatrixType(opt);
 	if (opt.format==0 || opt_type==1 || opt_type==2) {
 		VDPixmapFormatEx r = VDPixmapFormatNormalize(format);
 		if (opt.colorSpaceMode) r.colorSpaceMode = opt.colorSpaceMode;
 		if (opt.colorRangeMode) r.colorRangeMode = opt.colorRangeMode;
+		if (opt.fieldOrderMode) r.fieldOrderMode = opt.fieldOrderMode;
 		return VDPixmapFormatCombine(r);
 	} else {
 		return VDPixmapFormatCombine(format);
@@ -577,7 +566,7 @@ VDPixmapFormatEx VDPixmapFormatCombineOpt(VDPixmapFormatEx format, VDPixmapForma
 
 // replace with combined format if possible,
 // and expand mode flags
-VDPixmapFormatEx VDPixmapFormatCombine(VDPixmapFormatEx format) {
+VDPixmapFormatEx VDPixmapFormatCombine(const VDPixmapFormatEx format) {
 	using namespace nsVDPixmap;
 
 	VDPixmapFormatEx r = VDPixmapFormatNormalize(format);
@@ -586,9 +575,11 @@ VDPixmapFormatEx VDPixmapFormatCombine(VDPixmapFormatEx format) {
 	if (type==0) {
 		r.colorSpaceMode = vd2::kColorSpaceMode_None;
 		r.colorRangeMode = vd2::kColorRangeMode_None;
+		r.fieldOrderMode = vd2::kFieldOrderMode_None;
 	} else {
 		if (!r.colorSpaceMode) r.colorSpaceMode = vd2::kColorSpaceMode_601;
 		if (!r.colorRangeMode) r.colorRangeMode = vd2::kColorRangeMode_Limited;
+		if (!r.fieldOrderMode) r.fieldOrderMode = vd2::kFieldOrderMode_Progressive;
 	}
 
 	if (type!=2) return r;
@@ -613,10 +604,24 @@ VDPixmapFormatEx VDPixmapFormatCombine(VDPixmapFormatEx format) {
 		break;
 
 	case kPixFormat_YUV420_Planar:
-		if (r.colorSpaceMode==vd2::kColorSpaceMode_709)
-			r.format = r.colorRangeMode==vd2::kColorRangeMode_Full ? kPixFormat_YUV420_Planar_709_FR : kPixFormat_YUV420_Planar_709;
-		else
-			r.format = r.colorRangeMode==vd2::kColorRangeMode_Full ? kPixFormat_YUV420_Planar_FR : kPixFormat_YUV420_Planar;
+		if (r.fieldOrderMode == vd2::kFieldOrderMode_TFF) {
+			if (r.colorSpaceMode == vd2::kColorSpaceMode_709)
+				r.format = r.colorRangeMode == vd2::kColorRangeMode_Full ? kPixFormat_YUV420it_Planar_709_FR : kPixFormat_YUV420it_Planar_709;
+			else
+				r.format = r.colorRangeMode == vd2::kColorRangeMode_Full ? kPixFormat_YUV420it_Planar_FR : kPixFormat_YUV420it_Planar;
+		}
+		else if (r.fieldOrderMode == vd2::kFieldOrderMode_BFF) {
+			if (r.colorSpaceMode == vd2::kColorSpaceMode_709)
+				r.format = r.colorRangeMode == vd2::kColorRangeMode_Full ? kPixFormat_YUV420ib_Planar_709_FR : kPixFormat_YUV420ib_Planar_709;
+			else
+				r.format = r.colorRangeMode == vd2::kColorRangeMode_Full ? kPixFormat_YUV420ib_Planar_FR : kPixFormat_YUV420ib_Planar;
+		}
+		else {
+			if (r.colorSpaceMode == vd2::kColorSpaceMode_709)
+				r.format = r.colorRangeMode == vd2::kColorRangeMode_Full ? kPixFormat_YUV420_Planar_709_FR : kPixFormat_YUV420_Planar_709;
+			else
+				r.format = r.colorRangeMode == vd2::kColorRangeMode_Full ? kPixFormat_YUV420_Planar_FR : kPixFormat_YUV420_Planar;
+		}
 		break;
 
 	case kPixFormat_YUV410_Planar:
@@ -672,8 +677,11 @@ VDPixmapFormatEx VDPixmapFormatCombine(VDPixmapFormatEx format) {
 	return r;
 }
 
-VDStringA VDPixmapFormatPrintSpec(VDPixmapFormatEx format) {
-	if (format==0) return VDStringA("(?)");
+VDStringA VDPixmapFormatPrintSpec(VDPixmapFormatEx format)
+{
+	if (format == 0) {
+		return VDStringA("(?)");
+	}
 
 	int type = VDPixmapFormatMatrixType(format);
 
@@ -682,22 +690,55 @@ VDStringA VDPixmapFormatPrintSpec(VDPixmapFormatEx format) {
 	VDStringA s(info.name);
 
 	if (type==1 || type==2) {
-		if (format.colorSpaceMode==vd2::kColorSpaceMode_709) s += "-709";
-		if (format.colorRangeMode==vd2::kColorRangeMode_Full) s += "-FR";
+		switch (format.colorSpaceMode) {
+		case vd2::kColorSpaceMode_601:
+			s += "-601";
+			break;
+		case vd2::kColorSpaceMode_709:
+			s += "-709";
+			break;
+		}
+
+		if (format.colorRangeMode == vd2::kColorRangeMode_Full) {
+			s += "-FR";
+		}
+
+		switch (format.fieldOrderMode) {
+		case vd2::kFieldOrderMode_TFF:
+			s += "-TFF";
+			break;
+		case vd2::kFieldOrderMode_BFF:
+			s += "-BFF";
+			break;
+		}
 	}
 
 	return s;
 }
 
-VDStringA VDPixmapFormatPrintColor(VDPixmapFormatEx format) {
+VDStringA VDPixmapFormatPrintColor(VDPixmapFormatEx format)
+{
 	int type = VDPixmapFormatMatrixType(format);
 
 	format = VDPixmapFormatNormalize(format);
 	VDStringA s;
 
 	if (type==1 || type==2) {
-		if (format.colorSpaceMode==vd2::kColorSpaceMode_709) s += "Rec. 709";
-		if (format.colorRangeMode==vd2::kColorRangeMode_Full) { if(!s.empty()) s += ", "; s += "Full range"; }
+		switch (format.colorSpaceMode) {
+		case vd2::kColorSpaceMode_601:
+			s += "BT.601";
+			break;
+		case vd2::kColorSpaceMode_709:
+			s += "BT.709";
+			break;
+		}
+
+		if (format.colorRangeMode==vd2::kColorRangeMode_Full) {
+			if (!s.empty()) {
+				s += ", ";
+			}
+			s += "Full range";
+		}
 	}
 
 	return s;
@@ -1774,6 +1815,7 @@ void VDPixmapBuffer::init(const VDPixmapLayout& layout, uint32 additionalPadding
 	info.clear();
 	info.colorSpaceMode = layout.formatEx.colorSpaceMode;
 	info.colorRangeMode = layout.formatEx.colorRangeMode;
+	info.fieldOrderMode = layout.formatEx.fieldOrderMode;
 	data	= p + layout.data - mino;
 	data2	= p + layout.data2 - mino;
 	data3	= p + layout.data3 - mino;

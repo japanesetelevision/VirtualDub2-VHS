@@ -3,7 +3,7 @@
 //
 // Copyright (C) 1998-2007 Avery Lee, All Rights Reserved.
 // Copyright (C) 2015-2018 Anton Shekhovtsov
-// Copyright (C) 2024-2025 v0lt
+// Copyright (C) 2024-2026 v0lt
 //
 // SPDX-License-Identifier: Zlib
 //
@@ -159,6 +159,14 @@ namespace vd2 {
 		kColorRangeModeCount
 	};
 
+	enum FieldOrderMode {
+		kFieldOrderMode_None,
+		kFieldOrderMode_Progressive,
+		kFieldOrderMode_TFF,
+		kFieldOrderMode_BFF,
+		kFieldOrderModeCount
+	};
+
 	// converts 0xF0 -> 0xFF etc
 	inline int depth_mask(int ref) { return (ref + (ref & -ref))-1; }
 
@@ -191,6 +199,8 @@ struct FilterModPixmapInfo {
 	// FilterModVersion>=5
 	vd2::ColorSpaceMode colorSpaceMode;
 	vd2::ColorRangeMode colorRangeMode;
+	// FilterModVersion>=11
+	vd2::FieldOrderMode fieldOrderMode; // experimental
 
 	FilterModPixmapInfo() {
 		clear();
@@ -206,6 +216,7 @@ struct FilterModPixmapInfo {
 		frame_num = -1;
 		colorSpaceMode = vd2::kColorSpaceMode_None;
 		colorRangeMode = vd2::kColorRangeMode_None;
+		fieldOrderMode = vd2::kFieldOrderMode_None;
 	}
 
 	void copy_ref(const FilterModPixmapInfo& a) {
@@ -292,8 +303,11 @@ namespace vd2 {
 		kPixFormat_YUV411_Planar          = 16,
 		kPixFormat_YUV410_Planar          = 17,
 		kPixFormat_YUV422_V210            = 21,
+#ifdef VD2_ENABLE_SPECIFIC_FORMATS
 		kPixFormat_YUV422_UYVY_709        = 22,
+#endif
 		kPixFormat_YUV420_NV12            = 23,
+#ifdef VD2_ENABLE_SPECIFIC_FORMATS
 		kPixFormat_Y8_FR                  = 24,
 		kPixFormat_YUV422_YUYV_709        = 25,
 		kPixFormat_YUV444_Planar_709      = 26,
@@ -327,7 +341,7 @@ namespace vd2 {
 		kPixFormat_YUV420ib_Planar_FR     = 54,
 		kPixFormat_YUV420ib_Planar_709    = 55,
 		kPixFormat_YUV420ib_Planar_709_FR = 56,
-
+#endif
 		kPixFormat_XRGB64                 = 57,
 		kPixFormat_YUV444_Planar16        = 58,
 		kPixFormat_YUV422_Planar16        = 59,
